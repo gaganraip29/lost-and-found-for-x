@@ -1,0 +1,38 @@
+LOST & FOUND FOR X
+Find the post you just lost. Lists the posts you scrolled past on X in the
+last 24 hours.
+
+INSTALL (Chrome or Edge on a computer)
+
+1. Unzip this file into a folder you will keep.
+   If you delete the folder later, the extension stops working.
+2. Open the extensions page. Type this in the address bar:
+      Chrome   chrome://extensions
+      Edge     edge://extensions
+3. Turn on "Developer mode".
+4. Click "Load unpacked" and choose the folder you unzipped
+   (the one that contains manifest.json).
+5. Refresh X. Look for the green icon next to the address bar.
+   If it isn't there, click the puzzle icon and pin Lost & Found for X.
+
+USING IT
+
+- Scroll X as usual. Any post that stays on screen for about a second is
+  added to the list.
+- Lost one? Click the green icon, or press Alt+Shift+L. Newest is at the top.
+- Click a post to open it in a new tab, so you keep your place in the feed.
+- "Pause saving" stops adding posts. "Clear list" deletes them all.
+
+GOOD TO KNOW
+
+- It only knows posts you saw after installing it.
+- It works on x.com in a computer browser, not in the X phone app.
+- The list stays on your computer and is never sent anywhere. Posts are
+  deleted after 24 hours.
+- Anyone who uses your browser can open the list. Use "Pause saving" or
+  "Clear list" if that matters to you.
+- The small pictures in the list load from X's own image server.
+- Your browser will say it can "read and change your data on x.com". It
+  needs that to read the posts on your screen. It changes nothing on X.
+
+Not made by or connected with X Corp.

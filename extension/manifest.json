@@ -1,0 +1,28 @@
+{
+  "manifest_version": 3,
+  "name": "Lost & Found for X",
+  "version": "1.0",
+  "description": "Find the post you just lost. Lists the posts you scrolled past on X in the last 24 hours, kept only on your computer.",
+  "icons": {
+    "16": "icons/16.png",
+    "32": "icons/32.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Find a post you lost"
+  },
+  "commands": {
+    "_execute_action": { "suggested_key": { "default": "Alt+Shift+L" } }
+  },
+  "permissions": ["storage", "alarms"],
+  "background": { "service_worker": "clean.js" },
+  "content_scripts": [
+    {
+      "matches": ["https://x.com/*"],
+      "js": ["seen.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

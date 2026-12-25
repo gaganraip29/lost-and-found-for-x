@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lost & Found for X</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+<header>
+  <h1>Posts you just saw</h1>
+  <p id="note">Newest first. Kept on this computer for 24 hours.</p>
+</header>
+<main>
+  <ol id="list"></ol>
+  <div id="empty" hidden>
+    <p>Nothing here yet. Scroll through X for a bit, and the posts you pass will show up here.</p>
+    <a class="button" href="https://x.com/home" target="_blank">Open X</a>
+  </div>
+</main>
+<footer>
+  <button id="pause" type="button">Pause saving</button>
+  <button id="clear" type="button">Clear list</button>
+</footer>
+<script src="popup.js"></script>
+</body>
+</html>

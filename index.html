@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lost &amp; Found for X</title>
+<meta name="description" content="A free browser extension that lists the posts you just scrolled past on X, so you can open one again after it disappears.">
+<meta name="theme-color" content="#5fe0b5">
+<link rel="icon" href="extension/icons/32.png" sizes="32x32">
+<link rel="icon" href="extension/icons/128.png" sizes="128x128">
+<link rel="canonical" href="https://gaganraip29.github.io/lost-and-found-for-x/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://gaganraip29.github.io/lost-and-found-for-x/">
+<meta property="og:title" content="Lost &amp; Found for X">
+<meta property="og:description" content="Find the post you just lost. Free, for Chrome and Edge.">
+<meta property="og:image" content="https://gaganraip29.github.io/lost-and-found-for-x/card.png">
+<meta property="og:image:alt" content="Lost &amp; Found for X: find the post you just lost">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root {
+    color-scheme: light;
+    --mint: #5fe0b5;
+    --ink: #0b1f18;
+    --paper: #f6faf8;
+    --lift: #e3efe9;
+    --soft: #48594f;
+    --green: #0a7a58;
+    --gutter: max(1.25rem, 5vw);
+    --display: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; min-width: 0; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 400 1.125rem/1.6 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; overflow-x: clip; }
+  h1, h2, h3, p, ol { margin: 0; }
+  h1, h2, h3, .name { font-family: var(--display); font-weight: 600; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  a { color: var(--green); text-underline-offset: .2em; text-decoration-thickness: 1px; }
+  :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 8px; }
+  .wrap { max-width: 76rem; margin: 0 auto; padding-inline: var(--gutter); }
+
+  .top { background: var(--mint); }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 1.5rem; }
+  .name { display: flex; align-items: center; gap: .7rem; }
+  .name svg { width: 2.25rem; height: 2.25rem; flex: none; }
+  header a { color: var(--ink); padding-block: .4rem; }
+
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.75rem; padding-block: clamp(1.5rem, 5vh, 3.5rem) clamp(3rem, 7vw, 5.5rem); align-items: center; }
+  h1 { font-size: clamp(2.7rem, 7.4vw, 5rem); line-height: 1.02; letter-spacing: -.03em; text-wrap: balance; }
+  .lead { max-width: 29rem; margin-top: 1.4rem; font-size: clamp(1.125rem, 2vw, 1.3125rem); line-height: 1.5; }
+  .get { display: flex; flex-wrap: wrap; align-items: center; gap: .9rem 1.4rem; margin-top: 2rem; }
+  .button { display: inline-block; text-decoration: none; font-weight: 600; color: var(--mint); background: var(--ink); padding: .85rem 1.6rem; border-radius: 999px; transition: background-color .2s; }
+  .button:hover { background: #17382c; }
+  .note { font-size: 1rem; }
+
+  /* The demo: a small feed, and the extension's list on top of it. */
+  .demo { width: 100%; max-width: 33rem; margin-inline: auto; }
+  .window { position: relative; height: 32.5rem; border-radius: 20px; background: #fff; box-shadow: 0 28px 60px -22px rgb(6 48 34 / .55); }
+  .bar { display: flex; align-items: center; gap: .5rem; height: 3.5rem; padding-inline: .6rem; background: var(--ink); color: #dcefe6; border-radius: 20px 20px 0 0; }
+  .bar button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; flex: none; border-radius: 50%; }
+  .bar button:hover { background: rgb(255 255 255 / .12); }
+  .bar button:focus-visible { outline-color: var(--mint); outline-offset: -3px; }
+  .bar svg { width: 1.5rem; height: 1.5rem; }
+  .bar .url { flex: 1; font-size: .9375rem; background: rgb(255 255 255 / .1); border-radius: 999px; padding: .3rem 1rem; }
+  #reload svg { transition: transform .7s cubic-bezier(.3, 0, .2, 1); }
+  #icon svg { width: 1.75rem; height: 1.75rem; }
+  #icon[aria-expanded="true"] { background: rgb(255 255 255 / .18); }
+  #feed { height: 29rem; overflow: hidden; border-radius: 0 0 20px 20px; padding: 1.1rem 1.25rem; font-size: 1rem; line-height: 1.45; transition: opacity .28s, transform .28s; }
+  #feed.away { opacity: 0; transform: translateY(1.5rem); }
+  .post + .post { margin-top: 1.35rem; }
+  .post .by { display: flex; gap: .4rem; white-space: nowrap; font-size: .9375rem; }
+  .post .by span { color: var(--soft); overflow: hidden; text-overflow: ellipsis; }
+  .post img { display: block; width: 100%; height: 15.5rem; object-fit: cover; border-radius: 14px; margin-top: .65rem; background: var(--lift); }
+
+  .list { position: absolute; top: 3.9rem; right: .6rem; width: min(19.5rem, calc(100% - 1.2rem)); max-height: 28.2rem; overflow: hidden; padding: .8rem .5rem .4rem; background: var(--paper); border-radius: 16px; box-shadow: 0 18px 44px -10px rgb(6 40 28 / .5), 0 0 0 1px rgb(6 40 28 / .08); font-size: .875rem; line-height: 1.4; transform-origin: calc(100% - 1.4rem) -.6rem; transition: opacity .22s, transform .26s cubic-bezier(.2, .8, .3, 1), visibility .26s; }
+  .list.shut { opacity: 0; transform: scale(.9); visibility: hidden; }
+  .list h3 { font-size: 1.125rem; line-height: 1.2; padding-inline: .7rem; }
+  .list > p { color: var(--soft); font-size: .8125rem; padding: .2rem .7rem .5rem; }
+  .list ol { list-style: none; padding: 0; }
+  .list li button { display: grid; grid-template: auto 1fr / minmax(0, 1fr) auto; gap: .1rem .7rem; width: 100%; text-align: left; padding: .4rem .7rem; border-radius: 12px; }
+  .list li button:hover { background: var(--lift); }
+  .list .by { display: flex; gap: .35rem; white-space: nowrap; font-size: .8125rem; color: var(--soft); }
+  .list .by b { color: var(--ink); font-size: .875rem; }
+  .list .by span { overflow: hidden; text-overflow: ellipsis; }
+  .list .said { grid-column: 1; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  .list img { grid-column: 2; grid-row: 1 / span 2; width: 3.6rem; height: 3.6rem; border-radius: 9px; object-fit: cover; background: var(--lift); }
+  .try { margin-top: 1rem; text-align: center; font-size: 1rem; }
+
+  section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.75rem; padding-block: clamp(3rem, 7vw, 5.5rem); }
+  section + section { padding-top: 0; }
+  h2 { font-size: clamp(1.7rem, 3.4vw, 2.25rem); line-height: 1.12; letter-spacing: -.015em; text-wrap: balance; }
+  .steps { list-style: none; padding: 0; counter-reset: step; display: grid; gap: 1.6rem; }
+  .steps li { counter-increment: step; display: grid; grid-template-columns: 3.25rem minmax(0, 1fr); }
+  .steps li::before { content: counter(step); display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--mint); font: 600 1.125rem/1 var(--display); }
+  .steps li > div { padding-top: .2rem; }
+  .steps p, .prose { color: var(--soft); max-width: 38rem; }
+  .prose { display: grid; gap: 1rem; }
+  .address { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .4rem .75rem; margin-top: .5rem; }
+  code, kbd { font: 500 1rem/1.4 "Cascadia Code", Consolas, ui-monospace, monospace; background: var(--lift); padding: .4rem .7rem; border-radius: 8px; color: var(--ink); }
+  kbd { padding: .15rem .45rem; font-size: .9375rem; white-space: nowrap; }
+  .copy { font-size: 1rem; font-weight: 600; color: var(--green); padding: .5rem .3rem; }
+  .copy:hover { text-decoration: underline; }
+
+  footer { background: var(--ink); color: #b9d3c7; font-size: 1rem; }
+  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .75rem 2rem; padding-block: 2.25rem; }
+  footer a { color: var(--mint); }
+  footer :focus-visible { outline-color: var(--mint); }
+
+  @media (max-width: 23rem) { .post img { height: 13rem; } }
+  @media (min-width: 60rem) {
+    .hero { grid-template-columns: minmax(0, 1fr) minmax(0, 33rem); gap: 4rem; }
+    section { grid-template-columns: 17rem minmax(0, 1fr); gap: 4rem; }
+    .post img { height: 17rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="wrap">
+    <header>
+      <div class="name">
+        <svg viewBox="0 0 96 96" aria-hidden="true"><rect width="96" height="96" rx="24" fill="#0B1F18"/><g fill="none" stroke="#5FE0B5" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M24.007 41.833A26 26 0 1 1 26.483 62M13.200 32.500L24 42.800L36.900 34.300M49 34v16l11 7"/></g></svg>
+        Lost &amp; Found for X
+      </div>
+      <a href="https://github.com/gaganraip29/lost-and-found-for-x">GitHub</a>
+    </header>
+
+    <main class="hero">
+      <div>
+        <h1>Find the post you just lost.</h1>
+        <p class="lead">X refreshed and it's gone? This free extension lists the posts you just scrolled past, so you can open one again.</p>
+        <div class="get">
+          <a class="button" id="get" href="lost-and-found-for-x.zip" download>Download the ZIP</a>
+          <p class="note" id="note">For Chrome and Edge on a computer</p>
+        </div>
+      </div>
+
+      <div class="demo" id="demo" hidden>
+        <div class="window" role="group" aria-label="Demo with sample posts">
+          <div class="bar">
+            <button type="button" id="reload" aria-label="Refresh the sample feed"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.200-5.100M19 4v4h-4"/></svg></button>
+            <div class="url">x.com</div>
+            <button type="button" id="icon" aria-label="Open the list" aria-expanded="false" aria-controls="list"><svg viewBox="0 0 96 96" aria-hidden="true"><rect width="96" height="96" rx="24" fill="#5FE0B5"/><g fill="none" stroke="#0B1F18" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M24.007 41.833A26 26 0 1 1 26.483 62M13.200 32.500L24 42.800L36.900 34.300M49 34v16l11 7"/></g></svg></button>
+          </div>
+          <div id="feed"></div>
+          <div class="list shut" id="list">
+            <h3>Posts you just saw</h3>
+            <p>Newest first. Kept for 24 hours.</p>
+            <ol id="rows"></ol>
+          </div>
+        </div>
+        <p class="try">Try it: refresh the feed, then click the green icon.</p>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div class="wrap">
+  <section id="setup">
+    <h2>Set it up in a minute</h2>
+    <ol class="steps">
+      <li><div><strong>Unzip the download</strong>
+        <p>Keep the folder somewhere safe. The extension runs from it.</p></div></li>
+      <li><div><strong>Open your extensions page</strong>
+        <p>Paste this into the address bar:</p>
+        <span class="address"><code id="address">chrome://extensions</code><button class="copy" id="copy" type="button">Copy</button></span></div></li>
+      <li><div><strong>Turn on Developer mode</strong>
+        <p>It's a switch on that page.</p></div></li>
+      <li><div><strong>Click “Load unpacked” and pick the folder</strong>
+        <p>Choose the unzipped folder, the one with <span style="white-space:nowrap">manifest.json</span> in it.</p></div></li>
+      <li><div><strong>Refresh X</strong>
+        <p>Look for the green icon next to the address bar. Not there? Click the puzzle icon and pin Lost &amp; Found for X.</p></div></li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>How it works</h2>
+    <div class="prose">
+      <p>Scroll X as usual. Any post that stays on your screen for about a second goes on the list.</p>
+      <p>Lost one? Click the green icon or press <kbd>Alt+Shift+L</kbd>. The newest is at the top, and clicking a post opens it in a new tab, so you keep your place in the feed.</p>
+      <p>It can only list posts you saw after installing it. They're deleted after 24 hours, and you can pause it or clear the list at any time.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Is it safe?</h2>
+    <div class="prose">
+      <p>The list stays on your computer and is never sent anywhere. The small pictures in it load from X's own image server.</p>
+      <p>Your browser will say it can “read and change your data on x.com”. It needs that to read the posts on your screen, and it changes nothing there.</p>
+      <p>Anyone who uses your browser can open the list, so pause it or clear it if you share a computer.</p>
+      <p>You can <a href="https://github.com/gaganraip29/lost-and-found-for-x/tree/main/extension">read all the code on GitHub</a>.</p>
+    </div>
+  </section>
+</div>
+
+<footer><div class="wrap">
+  <p>Also free: <a href="https://gaganraip29.github.io/sound-on-for-x/">Sound On for X</a>, so you can stop unmuting every video.</p>
+  <p>Not made by or connected with X Corp.</p>
+</div></footer>
+
+<script>
+const $ = (id) => document.getElementById(id);
+
+// Fit the instructions to the visitor's device.
+(() => {
+  const ua = navigator.userAgent;
+  const phone = navigator.userAgentData?.mobile || /Android|iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+
+  const copy = async (text, button) => {
+    const label = button.textContent;
+    try {
+      await navigator.clipboard.writeText(text);
+      button.textContent = 'Copied';
+      setTimeout(() => (button.textContent = label), 2000);
+    } catch {
+      prompt('Copy this:', text);
+    }
+  };
+
+  if (/Edg\//.test(ua)) $('address').textContent = 'edge://extensions';
+  if (navigator.brave) $('address').textContent = 'brave://extensions';
+  $('copy').addEventListener('click', () => copy($('address').textContent, $('copy')));
+
+  if (phone) {
+    // The extension can't run on a phone, so help people get the page to their computer.
+    const send = document.createElement('button');
+    send.type = 'button';
+    send.className = 'button';
+    send.textContent = navigator.share ? 'Send to my computer' : 'Copy the link';
+    send.addEventListener('click', () => {
+      const url = location.href.split('#')[0];
+      if (navigator.share) navigator.share({ title: 'Lost & Found for X', url }).catch(() => {});
+      else copy(url, send);
+    });
+    $('get').replaceWith(send);
+    $('note').textContent = 'It works in Chrome and Edge on a computer, so open this page there.';
+    return;
+  }
+
+  if (!/Chrome\//.test(ua)) $('note').textContent = 'Needs Chrome or Edge, so open this page there';
+  $('get').addEventListener('click', () => setTimeout(() => $('setup').scrollIntoView(), 600));
+})();
+
+// The demo. The people and posts are made up.
+(() => {
+  const P = {
+    pasta: ['Maya', 'maya_cooks_at_home', 'Lemon pasta in 12 minutes. Save the pasta water, it makes the whole sauce.', 'A plate of lemon pasta with basil'],
+    book: ['Nora', 'the_slow_bookshelf', "What's a book you finished in one sitting?"],
+    record: ['Leo', 'leo_and_his_records', "Two dollars at a yard sale. It doesn't skip once.", 'A record playing'],
+    early: ['Sam', 'sam_walks_to_work_', 'The bakery on my street now knows my order and my opinions.'],
+    beach: ['Ines', 'ines_by_the_harbour', 'Had the whole beach to myself tonight.', 'Sunset over the sea'],
+    paint: ['Priya', 'priya_paints_daily', 'Day 40 of painting every morning. Today I liked it.'],
+  };
+  const FEEDS = [['pasta', 'book'], ['record', 'early'], ['beach', 'paint']];
+  let turn = 0, seen = [], touched = false;
+
+  const el = (tag, parent, text, cls) => {
+    const e = document.createElement(tag);
+    if (text) e.textContent = text;
+    if (cls) e.className = cls;
+    parent.append(e);
+    return e;
+  };
+  const photo = (id, parent, alt) => {
+    const img = el('img', parent);
+    img.alt = alt;
+    img.src = `pics/${id}.jpg`;
+  };
+  const by = (id, parent) => {
+    const line = el('div', parent, '', 'by');
+    el('b', line, P[id][0]);
+    el('span', line, '@' + P[id][1]);
+  };
+
+  function fill(ids) {
+    $('feed').replaceChildren();
+    for (const id of ids) {
+      const post = el('div', $('feed'), '', 'post');
+      by(id, post);
+      el('div', post, P[id][2]);
+      if (P[id][3]) photo(id, post, P[id][3]);
+    }
+    seen = [...[...ids].reverse(), ...seen.filter((id) => !ids.includes(id))];
+    $('rows').replaceChildren();
+    for (const id of seen.slice(0, 5)) {
+      const b = el('button', el('li', $('rows')));
+      b.type = 'button';
+      by(id, b);
+      el('div', b, P[id][2], 'said');
+      if (P[id][3]) photo(id, b, '');
+      b.addEventListener('click', () => { touched = true; open(false); swap([id]); });
+    }
+  }
+  function swap(ids) {
+    $('feed').classList.add('away');
+    setTimeout(() => { fill(ids); $('feed').classList.remove('away'); }, 300);
+  }
+  function refresh() {
+    turn++;
+    $('reload').firstElementChild.style.transform = `rotate(${turn * 360}deg)`;
+    open(false);
+    swap(FEEDS[turn % FEEDS.length]);
+  }
+  function open(yes) {
+    $('list').classList.toggle('shut', !yes);
+    $('icon').setAttribute('aria-expanded', yes);
+    $('icon').setAttribute('aria-label', yes ? 'Close the list' : 'Open the list');
+  }
+
+  $('reload').addEventListener('click', () => { touched = true; refresh(); });
+  $('icon').addEventListener('click', () => { touched = true; open($('list').classList.contains('shut')); });
+  fill(FEEDS[0]);
+  $('demo').hidden = false;
+
+  // Plays through once on its own, unless the visitor gets there first.
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const watch = new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting) return;
+    watch.disconnect();
+    setTimeout(() => touched || refresh(), 2200);
+    setTimeout(() => touched || open(true), 3900);
+  }, { threshold: 0.6 });
+  watch.observe($('demo'));
+})();
+</script>
+</body>
+</html>
